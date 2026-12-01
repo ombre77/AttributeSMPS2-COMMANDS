@@ -1,110 +1,130 @@
-# AttributeCrystal: Staff Commands (`/utils`)
+# AttributeCrystal: Commands
 
-## Access
-
-- `/utils` requires **OP**. Being flagged as staff in player data is not enough.
-- `<target>` arguments accept a player name or a selector (`@s`, `@a`, `@p`, ...). Commands with a target apply to **every** player the selector matches.
-- Power names are the attribute type names, case-insensitive, with tab-complete. Run `/utils listPowers` to see them all.
+All commands are **player-only** (they can't be run from the console). Commands marked **OP** require operator status.
 
 ## Overview
 
 | Command | Description |
 |---|---|
-| `/utils listAbilities` | List every normal attribute abilities |
-| `/utils giveShard [target]` | Give an Attribute Crystal item |
-| `/utils setAbility <ability> [target]` | Force a player's ability |
-| `/utils addKill <ability> <victim> <target>` | Add a kill toward unlocking power 2 |
-| `/utils delKill <ability> <victim> <target>` | Remove a recorded kill |
-| `/utils clearKilled ...` | Wipe recorded kills |
+| `/rollattribute` | Roll your first attribute |
+| `/crystal reroll` | Reroll your attribute |
+| `/crystal withdraw [amount]` | Turn crystal levels into Attribute Crystal items |
+| `/crystal level [n \| list]` | See your level, boosts, and other levels |
+| `/crystal powers [ability1 \| ability2]` | Read your power descriptions |
+| `/crystal colorname ...` | Change your chat name color |
+| `/attributeability <1 \| 2>` | Activate a power |
 
 ---
 
-## `/utils listPowers`
-Prints every power with its display name and color. Works from the console.
+## Attribute
 
-## `/utils giveShard [target]`
-Gives one **Attribute Crystal** item (the same item players get from `/crystal withdraw`).
+### `/rollattribute`
+Rolls your **first** attribute with the roll animation. The result is saved to your player data.
 
-| Usage | Effect |
-|---|---|
-| `/utils giveShard` | Give yourself one (players only) |
-| `/utils giveShard <target>` | Give one to each matched player |
+| Usage | Who | Effect |
+|---|---|---|
+| `/rollattribute` | Everyone | Roll and save the attribute |
+| `/rollattribute nosave` | **OP** | Play the roll without saving the result (testing) |
 
-This only gives the item. It does not change anyone's crystal level.
+### `/crystal reroll`  (standalone: `/attributereroll`)
+Rerolls your attribute with the roll animation.
 
-## `/utils setPower <power> [target]`
-Sets a player's attribute type directly, without the roll animation.
-
-| Usage | Effect |
-|---|---|
-| `/utils setPower <power>` | Set your own power (players only) |
-| `/utils setPower <power> <target>` | Set the power of every matched player |
-
-```
-/utils setPower <power>
-/utils setPower <power> @a
-```
-
-- Kills are tracked **per power**, so changing power does not delete kills recorded for other powers.
-- The affected player is not notified. You get a confirmation with the number of players changed.
+| Usage | Who | Effect |
+|---|---|---|
+| `/crystal reroll` | Everyone | Reroll and save the new attribute |
+| `/crystal reroll nosave` | **OP** | Play the reroll without saving the result (testing) |
 
 ---
 
-## Kill tracking
+## Crystal levels
 
-Power 2 unlocks after **5 distinct kills** with the player's current attribute type. Kills are stored per power as a set of victim UUIDs, so the **same victim only counts once**.
+### `/crystal withdraw [amount]`  (standalone: `/withdraw`)
+Converts crystal levels into **Attribute Crystal** items you can hold, trade or reuse.
 
-### `/utils addKill <ability> <victim> <target>`
-Adds a kill of `<victim>` to the target(s) for the given power.
-
-| `<victim>` value | Meaning |
-|---|---|
-| A player name | An online or cached player |
-| A UUID | That exact UUID |
-| `fake` | A new random UUID, handy for testing the unlock without a second player |
-
-- The confirmation message prints the victim's UUID. **Keep it** if you want to remove a fake kill later.
-- Adding a victim that is already recorded does not increase the count, even though the confirmation still says "Added".
+- `amount` is an integer ≥ 1. It defaults to `1`.
+- Tab-complete suggests `1` up to the number of levels you can still give up.
+- It fails if your level would drop below the minimum (`-3`), with the message *"You only have X crystal level(s)."*
+- On success your modifiers are recalculated right away and you get a summary of your new level.
 
 ```
-/utils addKill <ability> fake @s     # one fake kill for yourself
-/utils addKill <ability> Steve @s    # a kill of Steve
+/crystal withdraw        # withdraw 1 level
+/crystal withdraw 3      # withdraw 3 levels
 ```
 
-To unlock power 2 quickly, run the `fake` form five times.
+### `/crystal level [n | list]`
+Shows your crystal level and the boosts each level gives.
 
-### `/utils delKill <ability> <victim> <target>`
-Removes one recorded kill.
-
-- `<victim>` takes a name or a UUID. `fake` is **not** accepted here; use the UUID printed by `addKill`.
-- The confirmation shows how many targets actually had that kill, for example `1/3 player(s)`.
-
-### `/utils clearKilled`
-Wipes recorded kills.
-
-| Usage | Effect |
+| Usage | What it shows |
 |---|---|
-| `/utils clearKilled` | Clear all of **your** kills, for every power (players only) |
-| `/utils clearKilled <ability>` | Clear **your** kills for one power (players only) |
-| `/utils clearKilled <target>` | Clear **all** kills of each matched player |
+| `/crystal level` | Your level, the boosts you have now, and what the next level adds |
+| `/crystal level <n>` | Boosts at level `n` (from `-3` to `5`), compared with your current level |
+| `/crystal level list` | A table of all levels; your level is marked and rows are clickable |
+
+If your data hasn't finished loading yet, the command asks you to try again in a moment.
+
+#### Boost table
+
+| Level | Max HP | Attack dmg | Entity reach | Block reach | Break speed |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| -3 | -6 | 0 | -0.5 | -0.75 | -0.18 |
+| -2 | -4 | 0 | -0.5 | -0.5 | -0.12 |
+| -1 | -2 | 0 | -0.25 | -0.25 | -0.06 |
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | +2 | +0.25 | +0.25 | +0.25 | +0.06 |
+| 2 | +4 | +0.5 | +0.5 | +0.5 | +0.12 |
+| 3 | +6 | +1 | +0.75 | +0.75 | +0.18 |
+| 4 | +8 | +1.25 | +1 | +1 | +0.24 |
+| 5 | +10 | +1.5 | +1.25 | +1.25 | +0.32 |
+
+Level range: **-3 (min) to 5 (max)**. Max HP is in health points (2 HP = 1 heart).
 
 ---
 
-## Quick recipes
+## Powers
 
-**Test power 2 on yourself**
+### `/crystal powers [ability1 | ability2]`  (standalone: `/powers`)
+Prints the descriptions of your attribute's powers. It only displays information and does not activate anything.
+
+| Usage | Effect |
+|---|---|
+| `/crystal powers` | General description of your attribute type |
+| `/crystal powers ability1` | Description of power 1 |
+| `/crystal powers ability2` | Description of power 2 |
+
+### `/attributeability <1 | 2>`
+Activates one of your powers (intended for keybinds and items).
+
+| Usage | Requirement |
+|---|---|
+| `/attributeability 1` | You have an attribute and your data is loaded |
+| `/attributeability 2` | Same as power 1, and power 2 must be unlocked |
+
+- **Unlocking power 2:** you need at least **5 kills** with your current attribute type.
+- Powers go through the cooldown system, so activation can fail while a power is on cooldown.
+- Errors you may see: *"Your data is still loading"*, *"You don't have an attribute yet"*, *"You didn't unlock that power yet!"*
+
+---
+
+## Chat name color
+
+### `/crystal colorname ...`  (standalone alias: `/namecolor`)
+Changes the color of your name **in chat only**.
+
+| Usage | Effect |
+|---|---|
+| `/crystal colorname named <color>` | Pick a named color (e.g. `red`, `gold`, `aqua`) |
+| `/crystal colorname hex <#rrggbb>` | Pick any hex color (the `#` is optional) |
+| `/crystal colorname get` | Shows your current color as a hex code you can click to copy |
+| `/crystal colorname reset` | Back to the default (white) |
+
 ```
-/utils setPower <power>
-/utils addKill <power> fake @s      # repeat 5 times
-/attributeability 2
+/crystal colorname named gold
+/crystal colorname hex #ff8800
+/crystal colorname get
 ```
 
-**Reset a tester**
-```
-/utils clearKilled @s
-```
+**Chat behavior**
+- Your name is colored in chat messages. The tab list and name tag are not changed.
+- **Staff** (`isStaff`) always have a **bold** name.
 
-**Hand out a crystal**
-```
-/utils giveShard <player>
-```
+---
